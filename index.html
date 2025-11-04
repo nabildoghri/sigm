@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG - Analyse d'Images Satellites</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛰️ SIG - Analyse d'Images Satellites</h1>
+            <p>Analysez des images satellites et générez des fichiers GeoJSON par catégorie</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Section Upload -->
+            <section class="upload-section">
+                <div class="upload-container">
+                    <h2>1. Télécharger une Image Satellite</h2>
+                    <input type="file" id="imageInput" accept="image/*">
+                    <div id="imagePreview" class="image-preview"></div>
+
+                    <div class="georef-controls">
+                        <h3>Géoréférencement</h3>
+                        <div class="input-group">
+                            <label>Latitude Centre:</label>
+                            <input type="number" id="centerLat" value="48.8566" step="0.0001">
+                        </div>
+                        <div class="input-group">
+                            <label>Longitude Centre:</label>
+                            <input type="number" id="centerLon" value="2.3522" step="0.0001">
+                        </div>
+                        <div class="input-group">
+                            <label>Échelle (km):</label>
+                            <input type="number" id="scaleKm" value="1" step="0.1" min="0.1">
+                        </div>
+                    </div>
+
+                    <button id="processBtn" class="btn-primary" disabled>
+                        🔍 Analyser l'Image
+                    </button>
+                </div>
+
+                <div id="processingStatus" class="processing-status"></div>
+            </section>
+
+            <!-- Section Résultats -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>2. Résultats de l'Analyse</h2>
+
+                <div class="categories-grid">
+                    <div class="category-card" data-category="roads">
+                        <div class="category-icon">🛣️</div>
+                        <h3>Routes</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="roads">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+
+                    <div class="category-card" data-category="buildings">
+                        <div class="category-icon">🏢</div>
+                        <h3>Bâtiments</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="buildings">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+
+                    <div class="category-card" data-category="fields">
+                        <div class="category-icon">🌾</div>
+                        <h3>Champs</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="fields">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+
+                    <div class="category-card" data-category="water">
+                        <div class="category-icon">🌊</div>
+                        <h3>Cours d'eau</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="water">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+
+                    <div class="category-card" data-category="vegetation">
+                        <div class="category-icon">🌳</div>
+                        <h3>Végétation</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="vegetation">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+
+                    <div class="category-card" data-category="bare_soil">
+                        <div class="category-icon">🏜️</div>
+                        <h3>Sol Nu</h3>
+                        <p class="feature-count">0 features</p>
+                        <button class="download-btn" data-category="bare_soil">
+                            📥 Télécharger GeoJSON
+                        </button>
+                    </div>
+                </div>
+
+                <button id="downloadAllBtn" class="btn-primary">
+                    📦 Télécharger Tous les GeoJSON
+                </button>
+            </section>
+
+            <!-- Section Carte -->
+            <section class="map-section" id="mapSection" style="display: none;">
+                <h2>3. Visualisation sur Carte</h2>
+                <div id="map"></div>
+
+                <div class="layer-controls">
+                    <h3>Contrôle des Couches</h3>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-roads" checked>
+                        <label for="toggle-roads">🛣️ Routes</label>
+                    </div>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-buildings" checked>
+                        <label for="toggle-buildings">🏢 Bâtiments</label>
+                    </div>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-fields" checked>
+                        <label for="toggle-fields">🌾 Champs</label>
+                    </div>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-water" checked>
+                        <label for="toggle-water">🌊 Cours d'eau</label>
+                    </div>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-vegetation" checked>
+                        <label for="toggle-vegetation">🌳 Végétation</label>
+                    </div>
+                    <div class="layer-toggle">
+                        <input type="checkbox" id="toggle-bare_soil" checked>
+                        <label for="toggle-bare_soil">🏜️ Sol Nu</label>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Application JS -->
+    <script src="imageProcessor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
