@@ -151,8 +151,9 @@ async def upload_image(file: UploadFile = File(...)):
             "original_filename": file.filename,
             "upload_time": datetime.now().isoformat(),
             "status": "uploaded",
-            "processor": None,
-            "geojson_files": {}
+            "geojson_files": {},
+            "statistics": {},
+            "processing_params": {}
         }
 
         logger.info(f"Image uploadée: {session_id} - {file.filename}")
@@ -248,10 +249,8 @@ async def process_image(request: ProcessingRequest):
 
                 geojson_data[category] = output_file
 
-        # Mettre à jour la session
+        # Mettre à jour la session (ne pas stocker les objets processor/generator)
         session["status"] = "processed"
-        session["processor"] = processor
-        session["generator"] = generator
         session["geojson_files"] = geojson_data
         session["statistics"] = stats
         session["processing_params"] = {
@@ -261,6 +260,7 @@ async def process_image(request: ProcessingRequest):
         }
 
         logger.info(f"Image traitée: {session_id}")
+        logger.info(f"GeoJSON files: {list(geojson_data.keys())}")
 
         return ProcessingResponse(
             session_id=session_id,
@@ -417,10 +417,15 @@ async def get_all_geojson(session_id: str):
         Dictionnaire avec tous les GeoJSON
     """
     try:
+        logger.info(f"get_all_geojson appelé pour session: {session_id}")
+        logger.info(f"Sessions disponibles: {list(processing_sessions.keys())}")
+
         if session_id not in processing_sessions:
+            logger.error(f"Session {session_id} non trouvée!")
             raise HTTPException(status_code=404, detail="Session non trouvée")
 
         session = processing_sessions[session_id]
+        logger.info(f"Session status: {session.get('status')}")
 
         if session["status"] != "processed":
             raise HTTPException(
@@ -429,6 +434,7 @@ async def get_all_geojson(session_id: str):
             )
 
         geojson_files = session.get("geojson_files", {})
+        logger.info(f"Fichiers GeoJSON disponibles: {list(geojson_files.keys())}")
         all_geojson = {}
 
         for category, geojson_path in geojson_files.items():
